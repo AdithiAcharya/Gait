@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gait Identity Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    .card { max-width: 520px; padding: 1.2rem; border: 1px solid #ccc; border-radius: 8px; }
+    #result { margin-top: 1rem; padding: 0.75rem; background: #f7f7f7; }
+    progress { width: 100%; }
+  </style>
+  <script>
+    async function submitForm(ev){
+      ev.preventDefault();
+      const fileInput = document.getElementById('video');
+      if(!fileInput.files.length){ alert('Select a video first'); return; }
+      const data = new FormData();
+      data.append('video', fileInput.files[0]);
+      const resBox = document.getElementById('result');
+      resBox.textContent = 'Uploading & processing...';
+      try {
+        const res = await fetch('/predict', { method:'POST', body:data });
+        const json = await res.json();
+        if(!res.ok){ throw new Error(json.detail || 'Server error'); }
+        resBox.textContent = 'Prediction: ' + json.predicted_participant + ' (confidence: ' + (json.confidence*100).toFixed(1) + '%)';
+      } catch(err){
+        resBox.textContent = 'Error: ' + err.message;
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="card">
+    <h2>Gait Identity Demo</h2>
+    <form onsubmit="submitForm(event)">
+      <label>Upload participant walking video:<br><input id="video" type="file" accept="video/*" /></label><br><br>
+      <button type="submit">Predict Identity</button>
+    </form>
+    <div id="result">Waiting for upload...</div>
+  </div>
+</body>
+</html>
